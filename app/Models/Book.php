@@ -82,5 +82,39 @@ class Book extends Model
 {
     return $this->morphMany(Post::class, 'associatable');
 }
+public function orderItems()
+{
+    return $this->hasMany(OrderItem::class);
+}
 
+//query builders
+public function scopeSearch($query, $term)
+{
+    if (!$term) return $query;
+
+    return $query->where('title', 'ILIKE', "%{$term}%")
+                 ->orWhere('description', 'ILIKE', "%{$term}%");
+}
+
+public function scopeFilter($query, $filters)
+{
+    return $query
+        ->when($filters['min_price'] ?? null, fn ($q, $min) =>
+            $q->where('price', '>=', $min)
+        )
+        ->when($filters['max_price'] ?? null, fn ($q, $max) =>
+            $q->where('price', '<=', $max)
+        );
+}
+
+public function scopeSort($query, $sortBy, $direction)
+{
+    $allowed = ['title', 'price', 'created_at'];
+
+    if (!in_array($sortBy, $allowed)) {
+        $sortBy = 'created_at';
+    }
+
+    return $query->orderBy($sortBy, $direction === 'asc' ? 'asc' : 'desc');
+}
 }

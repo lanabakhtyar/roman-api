@@ -12,12 +12,15 @@ class LanguageController extends Controller
     /**
      * List all languages (public).
      */
-    public function index()
-    {
-        return response()->json(
-            Language::orderBy('name')->get()
-        );
-    }
+public function index(Request $request)
+{
+    $languages = Language::withCount(['books', 'authors', 'translators']) // optional counts
+        ->search($request->term ?? null)
+        ->sort($request->sort_by ?? 'created_at', $request->direction ?? 'desc')
+        ->paginate(15);
+
+    return response()->json($languages);
+}
 
     /**
      * Show a single language by slug (public).

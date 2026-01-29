@@ -11,14 +11,20 @@ class AuthorController extends Controller
     /**
      * GET /api/authors
      */
-    public function index()
-    {
-        $authors = Author::with(['language', 'images'])
-            ->orderBy('name')
-            ->get();
+public function index(Request $request)
+{
+    $authors = Author::with(['books', 'coAuthoredBooks', 'language', 'images', 'posts'])
+        ->search($request->term ?? null)
+        ->filter([
+            'language_id' => $request->language_id ?? null,
+        ])
+        ->sort($request->sort_by ?? 'created_at', $request->direction ?? 'desc')
+        ->paginate(15);
 
-        return response()->json($authors);
-    }
+    return response()->json($authors);
+}
+
+
 
     /**
      * GET /api/authors/{author:slug}

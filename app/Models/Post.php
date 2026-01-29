@@ -43,4 +43,20 @@ class Post extends Model
     {
         return $this->morphMany(Like::class, 'likeable');
     }
+    public function scopeSearch($query, $term)
+{
+    if (!$term) return $query;
+
+    return $query->where('title', 'ILIKE', "%{$term}%")
+                 ->orWhere('body', 'ILIKE', "%{$term}%");
+}
+
+public function scopeSort($query, $sortBy, $direction)
+{
+    return match ($sortBy) {
+        'likes' => $query->withCount('likes')->orderBy('likes_count', 'desc'),
+        default => $query->orderBy('created_at', $direction ?? 'desc')
+    };
+}
+
 }

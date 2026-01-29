@@ -11,12 +11,15 @@ class GenreController extends Controller
     /**
      * Public: list all genres
      */
-    public function index()
-    {
-        $genres = Genre::orderBy('name')->get();
+  public function index(Request $request)
+{
+    $genres = Genre::withCount('books') // optional: get number of books in each genre
+        ->search($request->term ?? null)
+        ->sort($request->sort_by ?? 'created_at', $request->direction ?? 'desc')
+        ->paginate(15);
 
-        return response()->json($genres);
-    }
+    return response()->json($genres);
+}
 
     /**
      * Public: show one genre by slug

@@ -65,5 +65,30 @@ class User extends Authenticatable
     {
         return $this->role === 'superadmin';
     }
+    public function orders()
+{
+    return $this->hasMany(Order::class);
+}
+
+// Convenience: get current cart
+public function cart()
+{
+    return $this->hasOne(Order::class)->where('status', 'await');
+}
+
+public function scopeSearch($query, $term)
+{
+    if (!$term) return $query;
+
+    return $query->where('name', 'ILIKE', "%{$term}%")
+                 ->orWhere('email', 'ILIKE', "%{$term}%");
+}
+
+public function scopeRole($query, $role)
+{
+    if (!$role) return $query;
+
+    return $query->where('role', $role);
+}
 
 }

@@ -53,5 +53,30 @@ class Author extends Model
 {
     return $this->morphMany(Post::class, 'associatable');
 }
+public function scopeSearch($query, $term)
+    {
+        if (!$term) return $query;
 
+        return $query->where('name', 'ILIKE', "%{$term}%")
+                     ->orWhere('bio', 'ILIKE', "%{$term}%");
+    }
+
+    public function scopeFilter($query, $filters)
+    {
+        return $query
+            ->when($filters['language_id'] ?? null, fn ($q, $lang) =>
+                $q->where('language_id', $lang)
+            );
+    }
+
+    public function scopeSort($query, $sortBy, $direction)
+    {
+        $allowed = ['name', 'created_at'];
+
+        if (!in_array($sortBy, $allowed)) {
+            $sortBy = 'created_at';
+        }
+
+        return $query->orderBy($sortBy, $direction === 'asc' ? 'asc' : 'desc');
+    }
 }

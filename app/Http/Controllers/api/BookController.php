@@ -12,20 +12,26 @@ class BookController extends Controller
     /**
      * GET /api/books
      */
-    public function index()
-    {
-        $books = Book::with([
-                'authors',
-                'translators',
-                'language',
-                'genres',
-                'images',
-            ])
-            ->latest()
-            ->paginate(15);
+  public function index(Request $request)
+{
+    $books = Book::with([
+            'authors',
+            'translators',
+            'language',
+            'genres',
+            'images',
+        ])
+        ->search($request->search)
+        ->filter($request->only(['min_price', 'max_price']))
+        ->sort(
+            $request->get('sort_by', 'created_at'),
+            $request->get('direction', 'desc')
+        )
+        ->paginate(15);
 
-        return response()->json($books);
-    }
+    return response()->json($books);
+}
+
 
     /**
      * POST /api/books

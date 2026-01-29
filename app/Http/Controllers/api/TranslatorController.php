@@ -11,14 +11,17 @@ class TranslatorController extends Controller
     /**
      * Public: list all translators
      */
-    public function index()
-    {
-        $translators = Translator::with('language')
-            ->orderBy('name')
-            ->get();
+public function index(Request $request)
+{
+    $translators = Translator::with('language', 'books')
+        ->search($request->term ?? null)
+        ->filter($request->filters ?? [])
+        ->sort($request->sort_by ?? 'created_at', $request->direction ?? 'desc')
+        ->paginate(15);
 
-        return response()->json($translators);
-    }
+    return response()->json($translators);
+}
+
 
     /**
      * Public: show one translator by slug

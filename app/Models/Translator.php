@@ -36,4 +36,27 @@ class Translator extends Model
             }
         });
     }
+       public function scopeSearch($query, $term)
+    {
+        if (!$term) return $query;
+
+        return $query->where('name', 'ILIKE', "%{$term}%");
+    }
+
+    public function scopeFilter($query, $filters)
+    {
+        return $query->when($filters['language_id'] ?? null, fn ($q, $langId) =>
+            $q->where('language_id', $langId)
+        );
+    }
+
+    public function scopeSort($query, $sortBy, $direction)
+    {
+        $allowed = ['name', 'created_at'];
+        if (!in_array($sortBy, $allowed)) {
+            $sortBy = 'created_at';
+        }
+
+        return $query->orderBy($sortBy, $direction === 'asc' ? 'asc' : 'desc');
+    }
 }
